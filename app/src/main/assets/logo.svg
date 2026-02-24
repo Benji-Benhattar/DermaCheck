@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 160" width="580" height="160">
+  <defs>
+    <linearGradient id="iconGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2fed94"/>
+      <stop offset="100%" stop-color="#1bc76e"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#2fed94" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <!-- Icon: Magnifying glass with skin texture + checkmark -->
+  <g transform="translate(10, 10)" filter="url(#shadow)">
+    <!-- Magnifying glass handle -->
+    <line x1="100" y1="110" x2="125" y2="135" stroke="url(#iconGrad)" stroke-width="11" stroke-linecap="round"/>
+    
+    <!-- Magnifying glass circle -->
+    <circle cx="68" cy="68" r="52" fill="none" stroke="url(#iconGrad)" stroke-width="7"/>
+    
+    <!-- Inner circle - skin representation -->
+    <circle cx="68" cy="68" r="42" fill="#f0fdf6" opacity="0.9"/>
+    
+    <!-- Subtle skin texture dots inside lens -->
+    <circle cx="50" cy="55" r="7" fill="#2fed94" opacity="0.15"/>
+    <circle cx="78" cy="47" r="9" fill="#2fed94" opacity="0.12"/>
+    <circle cx="64" cy="80" r="8" fill="#2fed94" opacity="0.18"/>
+    <circle cx="88" cy="72" r="5" fill="#2fed94" opacity="0.1"/>
+    <circle cx="46" cy="76" r="4.5" fill="#2fed94" opacity="0.14"/>
+    
+    <!-- Checkmark inside lens -->
+    <polyline points="48,68 62,82 88,52" fill="none" stroke="#2fed94" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Text: Derma  Check -->
+  <g transform="translate(155, 100)">
+    <text font-family="'Segoe UI', 'SF Pro Display', -apple-system, Helvetica, sans-serif" font-size="68" font-weight="400" fill="#1a2332" letter-spacing="-1">
+      Derma<tspan dx="12" font-weight="700" fill="#2fed94">Check</tspan>
+    </text>
+  </g>
+</svg>

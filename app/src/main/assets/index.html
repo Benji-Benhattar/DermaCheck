@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DermaCheck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100vh; }
+  body {
+    font-family: 'DM Sans', -apple-system, 'Segoe UI', sans-serif;
+    background: linear-gradient(180deg, #ffffff 0%, #fdf9ed 50%, #e8fbf1 100%);
+    color: #1a2332;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 20px 32px; }
+
+  /* Header */
+  .header { display: flex; align-items: center; margin-bottom: 24px; }
+  .logo { height: 54px; width: auto; }
+
+  /* Disclaimer */
+  .disclaimer {
+    background: rgba(47, 237, 148, 0.06);
+    border: 1px solid rgba(47, 237, 148, 0.15);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #374151;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    line-height: 1.5;
+  }
+
+  /* Upload */
+  .upload-area {
+    background: #fff;
+    border: 1.5px dashed #c8d6e0;
+    border-radius: 16px;
+    padding: 48px 20px;
+    text-align: center;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .upload-area:active { border-color: #2fed94; box-shadow: 0 0 0 3px rgba(47, 237, 148, 0.1); }
+  .upload-area.has-image { border: none; padding: 0; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.08); }
+  .upload-area img { width: 100%; display: block; border-radius: 16px; }
+  .upload-icon { font-size: 32px; margin-bottom: 12px; color: #2fed94; }
+  .upload-text { color: #1a2332; font-size: 15px; font-weight: 500; }
+  .upload-hint { color: #7a8a9e; font-size: 12px; margin-top: 6px; }
+  input[type="file"] { display: none; }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: opacity 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn:active { opacity: 0.85; }
+  .btn-primary { background: #2fed94; color: #fff; box-shadow: 0 2px 8px rgba(47, 237, 148, 0.25); }
+  .btn-primary:disabled { background: #c8e8d8; box-shadow: none; }
+  .btn-secondary { background: #fff; color: #1a2332; border: 1.5px solid #e0e5eb; }
+
+  /* Results */
+  .result-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .risk-badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .risk-LOW { background: #edfcf2; color: #1b8a4a; }
+  .risk-MEDIUM { background: #fef9ec; color: #b8860b; }
+  .risk-HIGH { background: #fef2f2; color: #c0392b; }
+  .risk-UNKNOWN { background: #f3f4f6; color: #6b7280; }
+  .analysis {
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #374151;
+  }
+
+  /* Loading */
+  .loading { text-align: center; padding: 48px 20px; }
+  .spinner {
+    border: 2.5px solid #e8f0e8;
+    border-top: 2.5px solid #2fed94;
+    border-radius: 50%;
+    width: 36px; height: 36px;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  .loading-text { color: #1a2332; font-size: 15px; font-weight: 500; }
+  .loading-hint { font-size: 12px; color: #6b7280; margin-top: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <img src="logo.svg" alt="DermaCheck" class="logo">
+  </div>
+
+  <div class="disclaimer">For educational and research purposes only. Not a medical device. Always consult a dermatologist for professional advice.</div>
+
+  <!-- Upload -->
+  <div id="uploadArea" class="upload-area" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon">+</div>
+    <p class="upload-text">Take a photo or choose from gallery</p>
+    <p class="upload-hint">Supports JPG, PNG</p>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" capture="environment">
+
+  <button id="analyzeBtn" class="btn btn-primary hidden" onclick="analyze()">Analyze</button>
+
+  <!-- Loading -->
+  <div id="loading" class="loading hidden">
+    <div class="spinner"></div>
+    <p class="loading-text">Analyzing image...</p>
+    <p class="loading-hint">This may take 10-30 seconds</p>
+  </div>
+
+  <!-- Results -->
+  <div id="results" class="hidden">
+    <div class="result-card">
+      <span id="riskBadge" class="risk-badge"></span>
+      <div id="analysisText" class="analysis"></div>
+    </div>
+    <button class="btn btn-secondary" onclick="reset()">New Scan</button>
+  </div>
+</div>
+
+<script>
+// ===== CONFIGURATION =====
+const BASE_URL = "https://BenjaminBenhattar-dermexplain.hf.space";
+const FN_INDEX = 2; // analyze_lesion function index from Gradio config
+const TRIGGER_ID = 12; // Submit button component ID
+
+let selectedImage = null;
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    selectedImage = ev.target.result;
+    const area = document.getElementById('uploadArea');
+    area.innerHTML = '<img src="' + selectedImage + '">';
+    area.classList.add('has-image');
+    document.getElementById('analyzeBtn').classList.remove('hidden');
+    document.getElementById('results').classList.add('hidden');
+  };
+  reader.readAsDataURL(file);
+});
+
+async function analyze() {
+  if (!selectedImage) return;
+
+  document.getElementById('analyzeBtn').classList.add('hidden');
+  document.getElementById('loading').classList.remove('hidden');
+  document.getElementById('results').classList.add('hidden');
+
+  try {
+    // Step 1: Convert base64 to blob and upload to Gradio
+    const resp = await fetch(selectedImage);
+    const blob = await resp.blob();
+    const formData = new FormData();
+    formData.append("files", blob, "image.jpg");
+
+    const uploadRes = await fetch(BASE_URL + "/gradio_api/upload", {
+      method: "POST",
+      body: formData
+    });
+    if (!uploadRes.ok) throw new Error("Upload failed (HTTP " + uploadRes.status + ")");
+    const uploadJson = await uploadRes.json();
+    const filePath = uploadJson[0];
+
+    // Step 2: Join the queue (same protocol as Gradio web UI)
+    const sessionHash = Math.random().toString(36).substring(2, 15);
+    const joinRes = await fetch(BASE_URL + "/gradio_api/queue/join?", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        data: [{
+          path: filePath,
+          url: BASE_URL + "/gradio_api/file=" + filePath,
+          orig_name: "image.jpg",
+          size: blob.size,
+          mime_type: blob.type || "image/jpeg",
+          is_stream: false,
+          meta: { _type: "gradio.FileData" }
+        }],
+        fn_index: FN_INDEX,
+        trigger_id: TRIGGER_ID,
+        session_hash: sessionHash
+      })
+    });
+    const joinJson = await joinRes.json();
+    if (joinJson.error) throw new Error(joinJson.error);
+
+    // Step 3: Stream results from queue
+    const result = await new Promise(function(resolve, reject) {
+      const evtSource = new EventSource(BASE_URL + "/gradio_api/queue/data?session_hash=" + sessionHash);
+      evtSource.onmessage = function(event) {
+        const msg = JSON.parse(event.data);
+        if (msg.msg === "process_completed") {
+          evtSource.close();
+          if (msg.success && msg.output && msg.output.data) {
+            resolve(msg.output.data);
+          } else {
+            reject(new Error(msg.output?.error || "Analysis failed. The AI service may be temporarily unavailable."));
+          }
+        } else if (msg.msg === "queue_full") {
+          evtSource.close();
+          reject(new Error("Server is busy. Please try again in a moment."));
+        }
+      };
+      evtSource.onerror = function() {
+        evtSource.close();
+        reject(new Error("Connection lost. Please check your internet and try again."));
+      };
+      setTimeout(function() { evtSource.close(); reject(new Error("Request timed out. Please try again.")); }, 120000);
+    });
+
+    const analysis = result[0];
+    const risk = result[1] || "UNKNOWN";
+
+    document.getElementById('analysisText').textContent = analysis;
+    const badge = document.getElementById('riskBadge');
+    badge.textContent = risk + " RISK";
+    badge.className = "risk-badge risk-" + risk;
+
+    document.getElementById('results').classList.remove('hidden');
+  } catch (err) {
+    alert(err.message);
+    document.getElementById('analyzeBtn').classList.remove('hidden');
+  }
+
+  document.getElementById('loading').classList.add('hidden');
+}
+
+function reset() {
+  selectedImage = null;
+  document.getElementById('uploadArea').innerHTML = '<div class="upload-icon">+</div><p class="upload-text">Take a photo or choose from gallery</p><p class="upload-hint">Supports JPG, PNG</p>';
+  document.getElementById('uploadArea').classList.remove('has-image');
+  document.getElementById('analyzeBtn').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('fileInput').value = '';
+}
+</script>
+</body>
+</html>
